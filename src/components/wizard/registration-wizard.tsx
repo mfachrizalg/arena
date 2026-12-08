@@ -44,8 +44,8 @@ const DEFAULTS: Partial<Values> = {
   website: "",
 };
 const STEPS: { title: string; fields: FieldPath<Values>[] }[] = [
-  { title: "Pelatihan", fields: ["training_title", "training_id", "schedule_id", "participant_count"] },
-  { title: "Data kontak", fields: ["company_name", "full_name", "job_title", "email", "phone", "message"] },
+  { title: "Pelatihan", fields: ["training_title", "training_id", "schedule_id", "participant_count", "company_name"] },
+  { title: "Data kontak", fields: ["full_name", "job_title", "email", "phone", "message"] },
   { title: "Tinjau", fields: [] },
 ];
 const slide = {
@@ -262,6 +262,7 @@ function TrainingStep({ form, trainings, schedules }: { form: Form; trainings: T
         error={errors.participant_count?.message}
         {...register("participant_count", { valueAsNumber: true })}
       />
+      <TextField id="company_name" label="Nama perusahaan" error={errors.company_name?.message} {...register("company_name")} />
     </>
   );
 }
@@ -271,7 +272,6 @@ function ContactStep({ form }: { form: Form }) {
   const { errors } = formState;
   return (
     <>
-      <TextField id="company_name" label="Nama perusahaan" error={errors.company_name?.message} {...register("company_name")} />
       <TextField
         id="full_name"
         label="Nama lengkap"
