@@ -31,8 +31,9 @@ const contact = {
   website: z.string().optional(),
 };
 
-// Select values arrive as "" when "Belum menentukan" or no training is picked.
-const optionalUuid = z.union([z.literal(""), z.uuid()]).transform((v) => (v === "" ? null : v));
+// Select values arrive as "" when "Belum menentukan" or no training is picked. The client parses to null,
+// and the server parses that output again, so null must pass too.
+const optionalUuid = z.union([z.literal(""), z.null(), z.uuid()]).transform((v) => (v === "" || v === null ? null : v));
 
 export const detailFormSchema = z.object({ ...contact, schedule_id: optionalUuid });
 

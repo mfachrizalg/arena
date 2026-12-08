@@ -48,3 +48,18 @@ export async function getTrainingDetail(slug: string) {
     related: ((related.data ?? []) as CatalogRow[]).filter((r) => r.slug !== slug).slice(0, 3),
   };
 }
+
+// Wizard options: every published training plus its upcoming Jadwal, joined in the client.
+export async function getTrainingOptions() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("trainings");
+  const supabase = createPublicClient();
+  const [trainings, schedules] = await Promise.all([
+    supabase.from("trainings").select("id, title, is_certified").eq("is_published", true).order("title"),
+    supabase.from("available_schedules").select("id, training_id, start_date, end_date, city").order("start_date"),
+  ]);
+  if (trainings.error) throw trainings.error;
+  if (schedules.error) throw schedules.error;
+  return { trainings: trainings.data, schedules: schedules.data };
+}

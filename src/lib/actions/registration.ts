@@ -4,9 +4,12 @@ import { z } from "zod";
 import { createPublicClient } from "@/lib/supabase/public";
 import { submissionSchema } from "@/lib/validation/registration";
 
-export type SubmitResult = { ok: true } | { ok: false; message: string; fields?: Record<string, string> };
+export type SubmitResult =
+  | { ok: true }
+  | { ok: false; message: string; fields?: Record<string, string>; retry?: boolean };
 
-const FAILED = "Pendaftaran belum terkirim. Coba lagi beberapa saat lagi.";
+// Database or network trouble: the client may retry with the same submission_id.
+const FAILED: SubmitResult = { ok: false, message: "Gagal mengirim pendaftaran", retry: true };
 
 // Shared by the detail form and the wizard. Anon client: RLS allows insert only, so no .select().
 export async function submitRegistration(input: unknown): Promise<SubmitResult> {
@@ -16,7 +19,7 @@ export async function submitRegistration(input: unknown): Promise<SubmitResult> 
     for (const [key, messages] of Object.entries(z.flattenError(parsed.error).fieldErrors)) {
       if (messages[0]) fields[key] = messages[0];
     }
-    return { ok: false, message: "Periksa kembali isian Anda.", fields };
+    return { ok: false, message: "Periksa kembali data Anda", fields };
   }
   const data = parsed.data;
   // Only bots fill this hidden field. Answer as if saved, write nothing.
@@ -31,11 +34,11 @@ export async function submitRegistration(input: unknown): Promise<SubmitResult> 
       .eq("id", data.training_id)
       .eq("is_published", true)
       .maybeSingle();
-    if (error) return { ok: false, message: FAILED };
+    if (error) return FAILED;
     if (!training) return { ok: false, message: "Pelatihan ini tidak tersedia lagi." };
     trainingTitle = training.title;
   }
-  if (!trainingTitle) return { ok: false, message: FAILED };
+  if (!trainingTitle) return FAILED;
 
   const { error } = await supabase.from("registrations").insert({
     submission_id: data.submission_id,
@@ -60,5 +63,5 @@ export async function submitRegistration(input: unknown): Promise<SubmitResult> 
       fields: { schedule_id: "Jadwal tidak valid" },
     };
   }
-  return { ok: false, message: FAILED };
+  return FAILED;
 }

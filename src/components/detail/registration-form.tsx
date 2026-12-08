@@ -2,17 +2,19 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { BadgeCheck } from "lucide-react";
-import { useEffect, useRef, useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
 import { useRegistration } from "@/components/detail/registration-context";
+import { TextField } from "@/components/shared/text-field";
 import { Button } from "@/components/ui/button";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { submitRegistration } from "@/lib/actions/registration";
+import { NETWORK_FAILURE, SENT_NOTE, reportFailure } from "@/lib/submit-feedback";
 import { detailFormSchema } from "@/lib/validation/registration";
 
 type Values = z.input<typeof detailFormSchema>;
@@ -73,15 +75,15 @@ export function RegistrationForm({
       submission_id: submissionId.current,
       training_id: trainingId,
       ...values,
-    });
+    }).catch(() => NETWORK_FAILURE);
     if (result.ok) {
       submissionId.current = undefined;
       setSent(true);
-      toast.success("Pendaftaran terkirim");
+      toast.success("Pendaftaran terkirim", { description: SENT_NOTE });
       return;
     }
     for (const [name, message] of Object.entries(result.fields ?? {})) setError(name as keyof Values, { message });
-    toast.error(result.message);
+    reportFailure(result, () => void handleSubmit(onSubmit)());
   }
 
   if (sent) {
@@ -96,7 +98,7 @@ export function RegistrationForm({
           <h2 id="pendaftaran-title" className="text-2xl">
             Pendaftaran terkirim
           </h2>
-          <p className="text-muted-foreground">Tim kami akan menghubungi Anda untuk konfirmasi jadwal.</p>
+          <p className="text-muted-foreground">{SENT_NOTE}</p>
         </div>
       </section>
     );
@@ -192,15 +194,5 @@ export function RegistrationForm({
         </Button>
       </form>
     </section>
-  );
-}
-
-function TextField({ label, error, ...input }: { label: string; error?: string } & ComponentProps<"input">) {
-  return (
-    <Field data-invalid={!!error}>
-      <FieldLabel htmlFor={input.id}>{label}</FieldLabel>
-      <Input aria-invalid={!!error} {...input} />
-      <FieldError>{error}</FieldError>
-    </Field>
   );
 }
