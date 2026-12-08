@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ChevronDown, Search } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { CommandPalette } from "@/components/layout/command-palette";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -75,16 +76,7 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <Button
-            asChild
-            variant="outline"
-            size="icon"
-            className={cn("size-10 rounded-full", light && "border-white/60 bg-transparent text-white hover:bg-white/10 hover:text-white")}
-          >
-            <Link href="/pelatihan" aria-label="Cari pelatihan">
-              <Search className="size-4" aria-hidden />
-            </Link>
-          </Button>
+          <CommandPalette light={light} />
           <Button
             asChild
             className="hidden h-11 rounded-full px-6 font-heading font-semibold sm:inline-flex"
