@@ -42,7 +42,7 @@ export function DetailHero({
       </div>
       <div className="relative aspect-4/3 w-full overflow-hidden rounded-3xl lg:h-[360px] lg:aspect-auto">
         <ViewTransition name={`t-img-${slug}`} share="morph" default="none">
-          <Image src="/images/pelatihan.jpg" alt="" fill unoptimized sizes="(min-width: 1024px) 491px, 100vw" className="object-cover" />
+          <Image src="/images/pelatihan.jpg" alt="" fill preload sizes="(min-width: 1024px) 491px, 100vw" className="object-cover" />
         </ViewTransition>
       </div>
     </section>

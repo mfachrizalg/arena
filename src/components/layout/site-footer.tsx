@@ -121,7 +121,7 @@ export function SiteFooter() {
               </span>
               <div className="flex flex-col">
                 <span className="font-heading">Email</span>
-                <a href="mailto:fresh_consultant@yahoo.com" className="break-words text-sm text-white/85 hover:text-white">fresh_consultant@yahoo.com</a>
+                <a href="mailto:fresh_consultant@yahoo.com" className="text-sm text-white/85 [overflow-wrap:anywhere] hover:text-white">fresh_consultant@yahoo.com</a>
               </div>
             </div>
           </div>

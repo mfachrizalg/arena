@@ -42,7 +42,7 @@ export function Pager({
         </span>
       )}
 
-      <span className="px-2 text-sm font-medium text-muted-foreground md:hidden">
+      <span className="px-2 text-sm font-medium text-foreground md:hidden">
         {page} / {totalPages}
       </span>
       <ol className="hidden items-center gap-2 md:flex">

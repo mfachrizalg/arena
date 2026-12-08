@@ -24,7 +24,6 @@ export function TrainingCard({ row, index, morph = true }: { row: CatalogRow; in
             alt=""
             width={978}
             height={716}
-            unoptimized
             sizes="96px"
             className="size-24 rounded-xl object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transform-none"
           />

@@ -8,7 +8,6 @@ import { Command, CommandDialog, CommandGroup, CommandInput, CommandItem, Comman
 import { Skeleton } from "@/components/ui/skeleton";
 import type { CatalogRow } from "@/lib/data/catalog";
 import { PELATIHAN_MENU } from "@/lib/nav";
-import { createPublicClient } from "@/lib/supabase/public";
 import { cn } from "@/lib/utils";
 
 type Hit = Pick<CatalogRow, "slug" | "title" | "category_name" | "is_certified">;
@@ -39,13 +38,19 @@ export function CommandPalette({ light = false }: { light?: boolean }) {
     return () => clearTimeout(t);
   }, [q]);
 
+  // Opening starts the client's chunk load, so the first search does not wait for it.
+  useEffect(() => {
+    if (open) void import("@/lib/supabase/public");
+  }, [open]);
   // Aborting drops the stale response; supabase returns { error } instead of throwing.
   useEffect(() => {
     if (debounced.length < 2) return;
     const ctl = new AbortController();
-    createPublicClient()
-      .rpc("search_trainings", { p_q: debounced, p_page_size: 6 })
-      .abortSignal(ctl.signal)
+    // Imported here, not at the top: supabase-js would otherwise ship in the bundle of every page.
+    void import("@/lib/supabase/public")
+      .then(({ createPublicClient }) =>
+        createPublicClient().rpc("search_trainings", { p_q: debounced, p_page_size: 6 }).abortSignal(ctl.signal),
+      )
       .then(({ data, error }) => {
         if (!ctl.signal.aborted) setResult({ q: debounced, rows: data ?? [], failed: error !== null });
       });
