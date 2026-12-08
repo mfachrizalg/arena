@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense, type ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import { LogoutButton } from "@/components/admin/logout-button";
 import { requireAdmin } from "@/lib/auth";
-import { logout } from "./actions";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -13,11 +12,7 @@ export default function PanelLayout({ children }: { children: ReactNode }) {
     <div className="min-h-dvh bg-muted/40">
       <header className="flex h-16 items-center justify-between border-b border-border bg-white px-6">
         <p className="font-heading font-semibold text-foreground">Admin Fresh Consultant</p>
-        <form action={logout}>
-          <Button type="submit" variant="outline" className="rounded-full">
-            Keluar
-          </Button>
-        </form>
+        <LogoutButton />
       </header>
       <Suspense>
         <Guard>{children}</Guard>

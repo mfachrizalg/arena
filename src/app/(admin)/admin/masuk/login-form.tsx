@@ -3,6 +3,7 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSearchParams } from "next/navigation";
+import { toast } from "sonner";
 import { TextField } from "@/components/shared/text-field";
 import { Button } from "@/components/ui/button";
 import { loginSchema, type LoginValues } from "@/lib/validation/login";
@@ -13,16 +14,17 @@ export function LoginForm() {
   const {
     register,
     handleSubmit,
-    setError,
     formState: { errors, isSubmitting },
   } = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: "", password: "" },
   });
 
+  // A successful login redirects from the action, so it resolves with no result.
   async function onSubmit(values: LoginValues) {
     const result = await login(values, next);
-    if (result) setError("root", { message: result.message });
+    if (result) toast.error(result.message);
+    else toast.success("Selamat datang kembali");
   }
 
   return (
@@ -43,11 +45,6 @@ export function LoginForm() {
         error={errors.password?.message}
         {...register("password")}
       />
-      {errors.root && (
-        <p role="alert" className="text-sm text-destructive">
-          {errors.root.message}
-        </p>
-      )}
       <Button type="submit" disabled={isSubmitting} className="h-12 rounded-full font-heading font-semibold">
         {isSubmitting ? "Memproses…" : "Masuk"}
       </Button>
