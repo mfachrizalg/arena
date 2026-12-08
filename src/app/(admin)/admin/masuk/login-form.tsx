@@ -2,7 +2,7 @@
 
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 import { TextField } from "@/components/shared/text-field";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { loginSchema, type LoginValues } from "@/lib/validation/login";
 import { login } from "./actions";
 
 export function LoginForm() {
+  const router = useRouter();
   const next = useSearchParams().get("next") ?? "/admin";
   const {
     register,
@@ -20,11 +21,14 @@ export function LoginForm() {
     defaultValues: { email: "", password: "" },
   });
 
-  // A successful login redirects from the action, so it resolves with no result.
   async function onSubmit(values: LoginValues) {
     const result = await login(values, next);
-    if (result) toast.error(result.message);
-    else toast.success("Selamat datang kembali");
+    if (!result.ok) {
+      toast.error(result.message);
+      return;
+    }
+    toast.success("Selamat datang kembali");
+    router.replace(result.next);
   }
 
   return (

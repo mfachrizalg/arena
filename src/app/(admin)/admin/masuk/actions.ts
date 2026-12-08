@@ -1,11 +1,13 @@
 "use server";
 
-import { redirect } from "next/navigation";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { loginSchema } from "@/lib/validation/login";
 
-// Returns only on failure; success redirects. `next` is limited to /admin paths (no open redirect).
-export async function login(input: unknown, next: string): Promise<{ ok: false; message: string } | undefined> {
+// `next` is limited to /admin paths (no open redirect). The client navigates on success, so its toast shows first.
+export async function login(
+  input: unknown,
+  next: string,
+): Promise<{ ok: true; next: string } | { ok: false; message: string }> {
   const parsed = loginSchema.safeParse(input);
   if (!parsed.success) return { ok: false, message: "Periksa kembali email dan kata sandi" };
 
@@ -18,5 +20,5 @@ export async function login(input: unknown, next: string): Promise<{ ok: false; 
     await supabase.auth.signOut({ scope: "local" });
     return { ok: false, message: "Akun ini tidak memiliki akses admin" };
   }
-  redirect(next.startsWith("/admin") ? next : "/admin");
+  return { ok: true, next: next.startsWith("/admin") ? next : "/admin" };
 }
