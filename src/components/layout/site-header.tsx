@@ -27,6 +27,7 @@ export function SiteHeader({ transparent = false }: { transparent?: boolean }) {
 
   return (
     <header
+      style={{ viewTransitionName: "site-header" }}
       className={cn(
         "fixed inset-x-0 top-0 z-40 transition-[background-color,box-shadow,color] duration-300",
         light ? "text-white" : "bg-white/90 text-foreground shadow-sm backdrop-blur-md"

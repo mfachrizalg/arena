@@ -110,6 +110,17 @@
 ::view-transition {
   pointer-events: none;
 }
+/* Header stays put across route changes. */
+::view-transition-group(site-header) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(site-header) {
+  display: none;
+}
+::view-transition-new(site-header) {
+  animation: none;
+}
 ::view-transition-old(.page-exit) {
   animation: 150ms ease-in both vt-out;
 }

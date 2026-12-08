@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { ViewTransition, type ReactNode } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
 
@@ -12,9 +12,11 @@ export function PublicShell({ children, transparentHeader = false }: { children:
         Lewati ke konten
       </a>
       <SiteHeader transparent={transparentHeader} />
-      <main id="main" className={transparentHeader ? "flex flex-1 flex-col" : "flex flex-1 flex-col pt-(--header-h)"}>
-        {children}
-      </main>
+      <ViewTransition enter="page-enter" exit="page-exit" default="none">
+        <main id="main" className={transparentHeader ? "flex flex-1 flex-col" : "flex flex-1 flex-col pt-(--header-h)"}>
+          {children}
+        </main>
+      </ViewTransition>
       <SiteFooter />
     </>
   );

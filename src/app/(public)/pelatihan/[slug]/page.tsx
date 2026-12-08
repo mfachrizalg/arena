@@ -66,6 +66,7 @@ export default async function TrainingPage({ params }: { params: Params }) {
   return (
     <PublicShell>
       <DetailHero
+        slug={training.slug}
         title={training.title}
         isCertified={training.is_certified}
         certificationNote={training.certification_note}
@@ -129,7 +130,7 @@ export default async function TrainingPage({ params }: { params: Params }) {
             <ul className="grid gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3 xl:gap-8">
               {related.map((row, i) => (
                 <li key={row.id}>
-                  <TrainingCard row={row} index={i} />
+                  <TrainingCard row={row} index={i} morph={false} />
                 </li>
               ))}
             </ul>
