@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "assets": "python3 scripts/crop-assets.py",
     "db:reset": "supabase db reset && node --env-file=.env.local scripts/create-admin.mts demo.admin@example.com X5gQc6sCMxfPPFDpQp --demo"
   },
