@@ -8,6 +8,8 @@ export const STATUS_LABEL = {
 } as const;
 
 export const SOURCE_LABEL = { detail: "Halaman pelatihan", wizard: "Wizard pendaftaran" } as const;
+export const SECTION_TITLE = { s: "Sertifikasi", ns: "Non Sertifikasi" } as const;
+export const SECTION_ID = { s: "sertifikasi", ns: "non-sertifikasi" } as const;
 
 export const MODULE_GROUP_LABEL = {
   basic: "Kelompok Dasar",
