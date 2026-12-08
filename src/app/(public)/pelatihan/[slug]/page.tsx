@@ -6,6 +6,9 @@ import { Checklist } from "@/components/detail/checklist";
 import { CurriculumAccordion } from "@/components/detail/curriculum-accordion";
 import { DetailHero } from "@/components/detail/detail-hero";
 import { InfoBar } from "@/components/detail/info-bar";
+import { MobileRegisterBar } from "@/components/detail/mobile-register-bar";
+import { RegistrationForm } from "@/components/detail/registration-form";
+import { RegistrationProvider } from "@/components/detail/registration-context";
 import { ScheduleTable } from "@/components/detail/schedule-table";
 import { SectionTabs } from "@/components/detail/section-tabs";
 import { PublicShell } from "@/components/layout/public-shell";
@@ -30,6 +33,10 @@ export default async function TrainingPage({ params }: { params: Params }) {
   if (!detail) notFound();
   const { training, modules, schedules, related } = detail;
   const next = schedules[0];
+  const scheduleOptions = schedules.map((s) => ({
+    id: s.id,
+    label: `${formatDateRange(s.start_date, s.end_date)} · ${s.city ?? "Online"}`,
+  }));
 
   // Groups follow the enum order (basic, core, supporting); a group with no modules is left out.
   const groups = (["basic", "core", "supporting"] as const)
@@ -78,34 +85,40 @@ export default async function TrainingPage({ params }: { params: Params }) {
 
       <SectionTabs items={tabs} />
 
-      <div className="container-page flex flex-col gap-20 py-16">
-        <Section id="overview" title="Tentang Pelatihan">
-          <p className="max-w-3xl leading-relaxed whitespace-pre-line text-[#4B5563]">{training.description}</p>
-        </Section>
-        {groups.length > 0 && (
-          <Section id="kurikulum" title="Kurikulum">
-            <CurriculumAccordion groups={groups} />
-          </Section>
-        )}
-        {requirements.length > 0 && (
-          <Section id="persyaratan" title="Persyaratan">
-            <Checklist items={requirements} />
-          </Section>
-        )}
-        {facilities.length > 0 && (
-          <Section id="fasilitas" title="Fasilitas">
-            <Checklist items={facilities} />
-          </Section>
-        )}
-        {learningMethods.length > 0 && (
-          <Section id="method" title="Training Method">
-            <Checklist items={learningMethods} />
-          </Section>
-        )}
-        <Section id="jadwal" title="Jadwal Pelatihan Tersedia">
-          <ScheduleTable rows={schedules} method={training.method} />
-        </Section>
-      </div>
+      <RegistrationProvider>
+        <div className="container-page grid items-start gap-16 py-16 lg:grid-cols-[minmax(0,1fr)_400px]">
+          <div className="flex flex-col gap-20">
+            <Section id="overview" title="Tentang Pelatihan">
+              <p className="max-w-3xl leading-relaxed whitespace-pre-line text-[#4B5563]">{training.description}</p>
+            </Section>
+            {groups.length > 0 && (
+              <Section id="kurikulum" title="Kurikulum">
+                <CurriculumAccordion groups={groups} />
+              </Section>
+            )}
+            {requirements.length > 0 && (
+              <Section id="persyaratan" title="Persyaratan">
+                <Checklist items={requirements} />
+              </Section>
+            )}
+            {facilities.length > 0 && (
+              <Section id="fasilitas" title="Fasilitas">
+                <Checklist items={facilities} />
+              </Section>
+            )}
+            {learningMethods.length > 0 && (
+              <Section id="method" title="Training Method">
+                <Checklist items={learningMethods} />
+              </Section>
+            )}
+            <Section id="jadwal" title="Jadwal Pelatihan Tersedia">
+              <ScheduleTable rows={schedules} method={training.method} />
+            </Section>
+          </div>
+          <RegistrationForm trainingId={training.id} trainingTitle={training.title} schedules={scheduleOptions} />
+        </div>
+      </RegistrationProvider>
+      <MobileRegisterBar />
 
       {related.length > 0 && (
         <section aria-labelledby="related-title" className="bg-brand-soft py-16">
