@@ -55,7 +55,7 @@ It sets `app_metadata.role = 'admin'`. `--demo` also sets `app_metadata.demo = t
 
 ### Demo admin
 
-Created by `pnpm db:reset` on the local database only.
+Created by `pnpm db:reset` on the local database, and on the production database during setup.
 
 | | |
 |---|---|
@@ -71,16 +71,19 @@ Created by `pnpm db:reset` on the local database only.
 
 ## Deploy
 
-Not deployed yet. Planned steps, run only after the owner approves:
+Production runs on Vercel (project `fresh-consultant`) against a hosted Supabase project in `ap-southeast-1`. Sign-ups are off there.
 
-1. Create the Vercel project without deploying.
-2. Add the Supabase integration from the Vercel Marketplace. Check: `vercel env ls` lists the variables in [Environment](#environment).
-3. `vercel env pull .env.vercel.local`
-4. Database before the first build, because builds read the `trainings` table: `supabase link --project-ref <ref>`, `supabase db push`, then apply the seed.
-5. In the hosted Supabase dashboard, turn off "Allow new users sign up".
-6. `node --env-file=.env.vercel.local scripts/create-admin.mts <email> <password> [--demo]`
-7. Set `CRON_SECRET` and add a daily cron for `/api/keepalive`. Not built yet.
-8. Push `feat/initial-build`, open a pull request, check that the preview build is green, then merge into `master`.
+Set up once:
+
+1. Migrations and seed: `supabase db push --remote=<project-ref> --include-seed`.
+2. Sign-ups off: push the auth flag only, with `supabase config push --remote=<project-ref>` from a config that declares just `"auth": { "enable_signup": false }`. Never push the full local `supabase/config.jsonc`: its `site_url` and redirect URLs point to localhost.
+3. Demo admin: `scripts/create-admin.mts` with `--demo`, using the hosted project's keys.
+4. Vercel env: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for production and preview; `CRON_SECRET` for production (sensitive). `SUPABASE_SECRET_KEY` is not stored on Vercel.
+5. `vercel.json` calls `/api/keepalive` daily at 03:00 UTC. It needs `CRON_SECRET`.
+
+Redeploy: `vercel deploy --prod` from `master`. There is no Git integration yet, because the Vercel GitHub App needs access to this repo first. `.vercelignore` keeps env files and local notes out of the upload.
+
+Known: at setup the hosted project rejected the new `sb_secret_` key for REST and Auth admin, while the legacy `service_role` key worked for `create-admin`. Re-test the new key before relying on it.
 
 ## Design deviations
 
