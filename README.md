@@ -71,19 +71,19 @@ Created by `pnpm db:reset` on the local database, and on the production database
 
 ## Deploy
 
-Production runs on Vercel (project `fresh-consultant`) against a hosted Supabase project in `ap-southeast-1`. Sign-ups are off there.
+Production runs on Vercel (project `fresh-consultant`, https://fresh-consultant-six.vercel.app) against a hosted Supabase project in `ap-southeast-1`. Sign-ups are off there.
 
 Set up once:
 
-1. Migrations and seed: `supabase db push --remote=<project-ref> --include-seed`.
-2. Sign-ups off: push the auth flag only, with `supabase config push --remote=<project-ref>` from a config that declares just `"auth": { "enable_signup": false }`. Never push the full local `supabase/config.jsonc`: its `site_url` and redirect URLs point to localhost.
-3. Demo admin: `scripts/create-admin.mts` with `--demo`, using the hosted project's keys.
+1. Migrations and seed: `supabase db push --remote=<project-ref> --include-seed --yes`, with the database password via `--password`.
+2. Sign-ups off: push the auth flag only: `supabase config push --remote=<project-ref> --workdir <dir> --yes`, where `<dir>/supabase/config.jsonc` declares just `"auth": { "enable_signup": false }`. Never push the full local `supabase/config.jsonc`: its `site_url` and redirect URLs point to localhost.
+3. Demo admin: `node --env-file=<file> scripts/create-admin.mts <email> <password> --demo`, where `<file>` sets `NEXT_PUBLIC_SUPABASE_URL` and `SUPABASE_SECRET_KEY`.
 4. Vercel env: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for production and preview; `CRON_SECRET` for production (sensitive). `SUPABASE_SECRET_KEY` is not stored on Vercel.
 5. `vercel.json` calls `/api/keepalive` daily at 03:00 UTC. It needs `CRON_SECRET`.
 
-Redeploy: `vercel deploy --prod` from `master`. There is no Git integration yet, because the Vercel GitHub App needs access to this repo first. `.vercelignore` keeps env files and local notes out of the upload.
+Redeploy: `vercel deploy --prod` from `master`. `vercel.json` pins `framework: nextjs`; without that pin the project used preset Other, served `public/`, and every route 404'd. There is no Git integration yet, because the Vercel GitHub App needs access to this repo first. `.vercelignore` keeps env files and local notes out of the upload.
 
-Known: at setup the hosted project rejected the new `sb_secret_` key for REST and Auth admin, while the legacy `service_role` key worked for `create-admin`. Re-test the new key before relying on it.
+Known: the hosted project rejects the new `sb_secret_` key (401 Invalid API key) on REST and Auth admin. The legacy `service_role` key works, so it was used as `SUPABASE_SECRET_KEY` for `create-admin`. Cause not found. The app does not read a secret key at runtime.
 
 ## Design deviations
 
