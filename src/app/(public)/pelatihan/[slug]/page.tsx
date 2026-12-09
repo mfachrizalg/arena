@@ -6,8 +6,8 @@ import { Checklist } from "@/components/detail/checklist";
 import { CurriculumAccordion } from "@/components/detail/curriculum-accordion";
 import { DetailHero } from "@/components/detail/detail-hero";
 import { InfoBar } from "@/components/detail/info-bar";
+import { LazyRegistrationForm } from "@/components/detail/lazy-registration-form";
 import { MobileRegisterBar } from "@/components/detail/mobile-register-bar";
-import { RegistrationForm } from "@/components/detail/registration-form";
 import { RegistrationProvider } from "@/components/detail/registration-context";
 import { ScheduleTable } from "@/components/detail/schedule-table";
 import { SectionTabs } from "@/components/detail/section-tabs";
@@ -116,7 +116,7 @@ export default async function TrainingPage({ params }: { params: Params }) {
               <ScheduleTable rows={schedules} method={training.method} />
             </Section>
           </div>
-          <RegistrationForm trainingId={training.id} trainingTitle={training.title} schedules={scheduleOptions} />
+          <LazyRegistrationForm trainingId={training.id} trainingTitle={training.title} schedules={scheduleOptions} />
         </div>
       </RegistrationProvider>
       <MobileRegisterBar />
