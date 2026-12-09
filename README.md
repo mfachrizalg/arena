@@ -81,7 +81,7 @@ Set up once:
 4. Vercel env: `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` for production and preview; `CRON_SECRET` for production (sensitive). `SUPABASE_SECRET_KEY` is not stored on Vercel.
 5. `vercel.json` calls `/api/keepalive` daily at 03:00 UTC. It needs `CRON_SECRET`.
 
-Redeploy: `vercel deploy --prod` from `master`. `vercel.json` pins `framework: nextjs`; without that pin the project used preset Other, served `public/`, and every route 404'd. There is no Git integration yet, because the Vercel GitHub App needs access to this repo first. `.vercelignore` keeps env files and local notes out of the upload.
+Deploys: a push to `master` deploys production (Vercel Git integration, production branch `master`). Other branches get previews. Manual fallback: `vercel deploy --prod` from `master`. `vercel.json` pins `framework: nextjs`; without that pin the project used preset Other, served `public/`, and every route 404'd. `.vercelignore` keeps env files and local notes out of CLI uploads.
 
 Known: `supabase projects api-keys` masks `sb_secret_` keys (characters after the first 15 are `·`) unless you pass `--reveal`. An earlier 401 "Invalid API key" came from the masked value. The app does not read a secret key at runtime.
 
