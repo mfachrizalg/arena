@@ -64,6 +64,8 @@ export function RegistrationForm({
     function focusName() {
       if (window.location.hash === "#pendaftaran") document.getElementById("full_name")?.focus({ preventScroll: true });
     }
+    // The form mounts lazily, so the hash click may have fired before this listener existed.
+    focusName();
     window.addEventListener("hashchange", focusName);
     return () => window.removeEventListener("hashchange", focusName);
   }, []);
@@ -88,11 +90,7 @@ export function RegistrationForm({
 
   if (sent) {
     return (
-      <section
-        id="pendaftaran"
-        aria-labelledby="pendaftaran-title"
-        className="scroll-mt-44 self-start rounded-3xl border border-border bg-white p-8 lg:sticky lg:top-44"
-      >
+      <section aria-labelledby="pendaftaran-title" className="rounded-3xl border border-border bg-white p-8">
         <div role="status" className="flex flex-col items-center gap-4 text-center animate-in fade-in-0 zoom-in-95 duration-300">
           <BadgeCheck aria-hidden className="size-12 text-primary" />
           <h2 id="pendaftaran-title" className="text-2xl">
@@ -105,11 +103,7 @@ export function RegistrationForm({
   }
 
   return (
-    <section
-      id="pendaftaran"
-      aria-labelledby="pendaftaran-title"
-      className="scroll-mt-44 self-start rounded-3xl border border-border bg-white p-6 shadow-sm md:p-8 lg:sticky lg:top-44"
-    >
+    <section aria-labelledby="pendaftaran-title" className="rounded-3xl border border-border bg-white p-6 shadow-sm md:p-8">
       <h2 id="pendaftaran-title" className="text-2xl">
         Daftar Pelatihan
       </h2>

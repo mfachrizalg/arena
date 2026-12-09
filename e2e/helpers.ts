@@ -28,6 +28,8 @@ export async function openFirstCertifiedDetail(page: Page) {
 // Sidebar form on a detail page; on mobile the same form sits further down the page.
 export async function submitDetailRegistration(page: Page, fullName: string) {
   const form = page.locator("#pendaftaran");
+  // The form loads when its panel nears the viewport, so bring the panel into view first.
+  await form.scrollIntoViewIfNeeded();
   const submit = form.locator("button[type=submit]");
   await expectHydrated(submit);
   await form.locator("#company_name").fill("PT Uji E2E");
