@@ -1,0 +1,10 @@
+.env*
+.claude
+.codegraph
+.idea
+.remember
+Design1.*.png
+playwright-report
+supabase/.branches
+supabase/.temp
+test-results
